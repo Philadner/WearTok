@@ -49,7 +49,7 @@ The `watch` and `phone` modules share launcher resources in `branding`. The `com
 ```powershell
 .\gradlew.bat testDebugUnitTest lintDebug
 npm install --no-save --package-lock=false jsdom@26.1.0
-node --test phone/src/test/js/social.test.cjs phone/src/test/js/chats.test.cjs home-export/home.test.mjs companion/test_extension.mjs
+node --test phone/src/test/js/feed.test.cjs phone/src/test/js/social.test.cjs phone/src/test/js/chats.test.cjs home-export/home.test.mjs companion/test_extension.mjs
 python -m pip install -r companion/requirements-remote.txt
 python -m unittest discover -s companion
 ```

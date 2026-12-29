@@ -71,6 +71,16 @@ class FeedService : WearableListenerService() {
         if (page != null) return error("Already refreshing")
         val deadline=FeedLink.deadline(this,site,false)
         if (deadline==0L) return error("Feed link stopped")
+        fun batch(clips:List<Pair<String,String>>):JSONObject {
+            val items=JSONArray()
+            clips.forEach { (title,url) -> items.put(JSONObject().put("title",title).put("url",url)) }
+            return JSONObject().put("version",1).put("items",items)
+        }
+        val preview=BrowserPages.preview.take(deadline,SystemClock.elapsedRealtime())
+        if (preview.isNotEmpty()) {
+            android.util.Log.d("WearTokFeed","Setup sync returned "+preview.size+" links")
+            return reply(batch(preview))
+        }
         val cached=BrowserPages.feed.take(deadline,site::isFeed)
         val previous=if(cached!=null) BrowserPages.feed.previous else emptySet()
         val view = cached ?: runCatching { WebView(applicationContext) }.getOrNull() ?: return error("Open the feed on phone")
@@ -89,8 +99,16 @@ class FeedService : WearableListenerService() {
             val selector="article,[data-e2e=feed-item],[data-e2e=recommend-list-item-container]"
             view.evaluateJavascript("""(() => {
                 const cards=document.querySelectorAll('$selector');
-                const last=cards[cards.length-1];
-                if(last) last.scrollIntoView({block:"end",behavior:"instant"});
+                const articles=[...document.querySelectorAll("article")];
+                const current=articles.findIndex(card=>{
+                    const r=card.getBoundingClientRect();
+                    return Math.min(innerHeight,r.bottom)-Math.max(0,r.top)>innerHeight/2;
+                });
+                const active=articles[current];
+                const shared=active && !active.querySelector("a[href]") &&
+                    active.parentElement?.parentElement?.querySelector('[data-e2e="video-author-avatar"]');
+                const target=shared ? articles[current+1] : cards[cards.length-1];
+                if(target) target.scrollIntoView({block:shared?"center":"end",behavior:"instant"});
                 else window.dispatchEvent(new Event("resize"));
                 window.dispatchEvent(new Event("scroll"));
             })()""",null)
@@ -104,6 +122,7 @@ class FeedService : WearableListenerService() {
                 if (FeedLink.deadline(this,site,false)!=deadline) return@onClips fail("Feed link stopped")
                 polls++
                 fun reload() {
+                    view.settings.loadsImagesAutomatically=true
                     reloaded=true
                     continuing=false
                     started=false
@@ -115,7 +134,8 @@ class FeedService : WearableListenerService() {
                 }
                 if (continuing && clips.isNotEmpty() && clips.none { it.second !in previous }) {
                     if (polls<5) {
-                        advance()
+                        // Allow the fixed creator panel to catch up with a settling swipe.
+                        if (polls%2==0) advance()
                         handler.postDelayed({ read() },600)
                     } else reload()
                 } else if (clips.isEmpty()) {
@@ -143,14 +163,12 @@ class FeedService : WearableListenerService() {
                         }
                     }
                 } else {
-                    val items = JSONArray()
-                    clips.forEach { (title, url) -> items.put(JSONObject().put("title", title).put("url", url)) }
-                    android.util.Log.d("WearTokFeed","Sync returned "+items.length()+" links")
+                    android.util.Log.d("WearTokFeed","Sync returned "+clips.size+" links")
                     if (FeedLink.deadline(this,site,false)==deadline) {
                         BrowserPages.feed.keep(view,site,deadline,clips.map { it.second }.toSet())
                         page=null
                     }
-                    reply(JSONObject().put("version", 1).put("items", items))
+                    reply(batch(clips))
                     closePage()
                 }
             }
@@ -216,7 +234,7 @@ class FeedService : WearableListenerService() {
                 started=true
                 view.onResume()
                 if (!recovering) advance()
-                handler.postDelayed({ read() },400)
+                handler.postDelayed({ read() },650)
                 return
             }
             view.loadUrl(site.home)

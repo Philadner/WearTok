@@ -6,6 +6,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Message
+import android.os.SystemClock
 import android.content.Intent
 import android.content.Context
 import android.net.Uri
@@ -235,6 +236,7 @@ class BrowserActivity : Activity() {
             override fun onPageCommitVisible(view: WebView, url: String) {
                 loaded = true
                 updatePage(url)
+                schedulePreview()
             }
             override fun doUpdateVisitedHistory(view: WebView, url: String, reload: Boolean) {
                 updatePage(url)
@@ -357,6 +359,29 @@ class BrowserActivity : Activity() {
         updateLink()
     }
 
+    private val previewTask = Runnable { capturePreview(0) }
+
+    private fun schedulePreview() {
+        main.removeCallbacks(previewTask)
+        main.postDelayed(previewTask,500)
+    }
+
+    private fun capturePreview(attempt:Int) {
+        if (disposed || !loaded || loginDialog!=null || !site.isFeed(web.url)) return
+        val link=FeedLink.deadline(this,site,false)
+        if (link==0L) return
+        site.read(web) { clips ->
+            if (disposed || !site.isFeed(web.url) || FeedLink.deadline(this,site,false)!=link) return@read
+            android.util.Log.d("WearTokFeed","Setup links="+clips.size)
+            if (clips.isNotEmpty()) {
+                BrowserPages.preview.offer(link,SystemClock.elapsedRealtime(),clips)
+                status.text="Linked · ${clips.size} videos ready"
+            } else if (attempt<3) {
+                main.postDelayed({ capturePreview(attempt+1) },1300)
+            }
+        }
+    }
+
     private fun sendOnce() {
         send.isEnabled = false
         site.read(web) { videos ->
@@ -444,6 +469,7 @@ class BrowserActivity : Activity() {
         try {
             FeedLink.start(this,site,duration,allowActions)
             main.postDelayed({ updateLink() }, 500)
+            schedulePreview()
         } catch (_: RuntimeException) {
             status.text = "Android couldn’t start the link. Use Send feed instead."
         }
@@ -496,6 +522,7 @@ class BrowserActivity : Activity() {
         super.onResume()
         if (::web.isInitialized && !disposed) {
             web.onResume()
+            if (loaded) schedulePreview()
             if (WebViewFeature.isFeatureSupported(WebViewFeature.MUTE_AUDIO)) WebViewCompat.setAudioMuted(web, false)
             tick.run()
         }

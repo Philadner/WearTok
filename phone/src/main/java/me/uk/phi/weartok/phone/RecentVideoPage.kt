@@ -64,7 +64,8 @@ internal object BrowserPages {
     val video=PausedPage()
     val share=PausedPage()
     val feed=PausedPage()
-    fun clear() { video.clear(); share.clear(); feed.clear() }
+    val preview=FeedPreview()
+    fun clear() { video.clear(); share.clear(); feed.clear(); preview.clear() }
 }
 
 /** A heartbeat extends existing pages. It never opens a page or renews a link. */

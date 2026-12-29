@@ -42,6 +42,35 @@ function collectFyp(doc = document, pageHref = location.href) {
     }
     if (found.size >= 40) break;
   }
+  // Some desktop layouts render one author panel beside the entire carousel.
+  // Match it only to the card occupying the majority of the viewport.
+  if (!found.size && doc.defaultView?.innerHeight) {
+    const height = doc.defaultView.innerHeight;
+    const active = [...doc.querySelectorAll("article")].filter(card => {
+      const r = card.getBoundingClientRect();
+      return Math.min(height, r.bottom) - Math.max(0, r.top) > height / 2;
+    });
+    const card = active.length === 1 && active[0];
+    const panel = card && card.parentElement?.parentElement;
+    if (panel && !card.closest('[hidden],[aria-hidden="true"],[inert],[role=dialog],aside,[data-e2e="comment-list"]') &&
+        !panel.querySelector('[data-e2e="ad-tag"],[aria-label="Friends only"],[aria-label="Private"]')) {
+      const authors = [...panel.querySelectorAll('[data-e2e="video-author-avatar"]')]
+        .filter(el => !el.closest("article,[hidden],[inert],[aria-hidden=true]"));
+      const link = authors.length === 1 && authors[0].closest("a[href]");
+      const player = card.querySelector('[id^="xgwrapper-"]');
+      const id = player?.id.match(/-([0-9]{15,20})$/)?.[1];
+      if (link && id) {
+        let url;
+        try { url = new URL(link.getAttribute("href"),page); } catch { /* Skip malformed bylines. */ }
+        const handle = url && safe(url) && url.pathname.match(/^\/@([A-Za-z0-9_.]{1,24})\/?$/)?.[1];
+        // The avatar can be hidden on narrow screens. Confirm its matching visible byline.
+        const byline = handle && [...panel.querySelectorAll("a[href]")].some(a =>
+          !a.closest("article") && a.pathname === url.pathname && a.origin === url.origin &&
+          a.getClientRects().length && a.checkVisibility?.({visibilityProperty:true}) !== false);
+        if (handle && byline) add(handle,id,panel.querySelector('[data-e2e="video-desc"]')?.innerText);
+      }
+    }
+  }
   // The first For You posts may be included in the page before the cards render.
   // Only use this specific video list. Never read profiles, cookies or media URLs.
   if (found.size < 40) {

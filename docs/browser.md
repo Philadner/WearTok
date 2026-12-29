@@ -8,6 +8,8 @@ Open **WearTok → TikTok For You** on Android. The built-in browser has its own
 
 For live refreshes, tap **Link watch**. Choose 15 minutes, 1 hour, 3 hours or 24 hours. The default is 24 hours. Choose **Allow watch actions** only if you want the watch to use your signed-in account for comments, likes, favourites, follows and direct shares. **Tapping a suggested recipient sends immediately.** Tap **Link** and allow notifications.
 
+When linking, WearTok can use a batch from the visible phone feed for the first minute. It can read cards with their own links or a shared creator panel next to the active video. The watch requests subsequent videos from a separate background page.
+
 On your watch, open **TikTok → For You**. New batches load as you approach the end of the queue, provided TikTok supplies more posts. Use **Refresh feed → From phone** to start fresh.
 
 ## Background use
