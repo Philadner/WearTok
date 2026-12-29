@@ -1,0 +1,5 @@
+<resources>
+    <string name="action_details">%1$s\n\nTap to close</string>
+    <string name="retry_comments">Retry comments</string>
+    <string name="pull_to_refresh">Pull down to refresh</string>
+</resources>

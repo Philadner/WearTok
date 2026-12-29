@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application' version '8.13.2' apply false
+    id 'org.jetbrains.kotlin.android' version '2.2.21' apply false
+}
+
+subprojects {
+    apply plugin: 'com.android.application'
+    apply plugin: 'org.jetbrains.kotlin.android'
+    def isWatch = project.name != 'phone'
+    android {
+        namespace isWatch ? 'me.uk.phi.weartok' : 'me.uk.phi.weartok.phone'
+        sourceSets.main.res.srcDir(rootProject.file("branding/res"))
+        compileSdk 36
+        buildToolsVersion '36.1.0'
+        defaultConfig {
+            applicationId 'me.uk.phi.weartok'
+            minSdk isWatch ? 33 : 28
+            targetSdk 36
+            versionCode 21
+            versionName '0.2.0'
+        }
+        compileOptions {
+            sourceCompatibility JavaVersion.VERSION_17
+            targetCompatibility JavaVersion.VERSION_17
+        }
+        packaging { resources.excludes += ['META-INF/DEPENDENCIES', 'META-INF/INDEX.LIST'] }
+    }
+    kotlin { jvmToolchain(17) }
+    dependencies {
+        if (isWatch) {
+            implementation 'androidx.media3:media3-exoplayer:1.8.0'
+            implementation 'androidx.media3:media3-exoplayer-hls:1.8.0'
+            implementation 'androidx.media3:media3-ui:1.8.0'
+        }
+        implementation 'com.google.android.gms:play-services-wearable:19.0.0'
+        testImplementation 'junit:junit:4.13.2'
+        testImplementation 'org.json:json:20250517'
+    }
+}

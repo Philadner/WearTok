@@ -1,0 +1,26 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-feature android:name="android.hardware.type.watch" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <permission android:name="me.uk.phi.weartok.permission.INBOX" android:protectionLevel="signature" />
+    <application android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false"
+        android:label="WearTok" android:icon="@mipmap/ic_launcher" android:networkSecurityConfig="@xml/network">
+        <uses-library android:name="wear-sdk" android:required="false" />
+        <meta-data android:name="com.google.android.wearable.standalone" android:value="true" />
+        <activity android:name="me.uk.phi.weartok.ui.MainActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service android:name=".PhoneInbox" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/weartok/v1/" />
+            </intent-filter>
+        </service>
+        <provider android:name=".InboxProvider" android:authorities="me.uk.phi.weartok.inbox"
+            android:permission="me.uk.phi.weartok.permission.INBOX" android:exported="false" />
+    </application>
+</manifest>

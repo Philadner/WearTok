@@ -1,0 +1,11 @@
+dependencies {
+    implementation 'androidx.webkit:webkit:1.13.0'
+    implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'
+}
+
+def homeAssets = tasks.register("homeAssets", Sync) {
+    from(rootProject.file("companion/extension/home.js"))
+    into(layout.buildDirectory.dir("generated/homeAssets"))
+}
+android.sourceSets.main.assets.srcDir(homeAssets)
+tasks.named('preBuild').configure { dependsOn homeAssets }

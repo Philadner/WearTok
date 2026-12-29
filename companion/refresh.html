@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-refresh="{{mode}}" data-expires="{{expires}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link a feed to WearTok</title>
+<style>
+  :root {font:18px/1.6 system-ui;color-scheme:dark;background:#101415;color:#f3faf8}
+  body {max-width:34rem;margin:12vh auto;padding:0 1rem}
+  #state {color:#83edcd}
+  button {border:0;border-radius:2em;padding:.8em 1.6em;font:inherit;font-weight:600;background:#ffb9aa;color:#26120e;cursor:pointer}
+</style>
+<h1>Link <span id="feed"></span> to your watch</h1>
+<p>Open your feed in another tab. Click the WearTok extension there to allow your watch to request up to 40 displayed video titles and links at a time.</p>
+<p>Each request reads the cards currently rendered in that tab. Scroll or reload the feed on your PC to change them. Keep this page open. Sharing ends at <strong id="end"></strong> or when you stop it.</p>
+<p id="state" role="status">Waiting for your click on the feed tab…</p>
+<button id="stop">Stop sharing</button>
+<script>
+"use strict";
+const settings = document.documentElement.dataset;
+const expires = Number(settings.expires);
+const state = document.getElementById("state");
+const button = document.getElementById("stop");
+document.getElementById("feed").textContent = "TikTok For You";
+document.getElementById("end").textContent = new Date(expires).toLocaleTimeString();
+const events = new EventSource("events");
+function stop() {
+  if (!settings.refresh) return;
+  delete settings.refresh;
+  events.close();
+  window.postMessage({wristCommand:"unlink"}, location.origin);
+  button.hidden = true;
+  state.textContent = "Feed sharing has ended. You can close this tab.";
+  navigator.sendBeacon("stop", "");
+}
+button.onclick = stop;
+events.onerror = stop;
+window.addEventListener("pagehide", stop);
+setTimeout(stop, Math.max(0, expires - Date.now()));
+events.onmessage = ({data}) => {
+  if (settings.refresh && Date.now() < expires && /^[a-f0-9]{16}$/.test(data)) {
+    window.postMessage({refreshId:data}, location.origin);
+  }
+};
+window.addEventListener("message", async ({source, origin, data}) => {
+  if (source !== window || origin !== location.origin || !settings.refresh) return;
+  try {
+    if (data?.wristLinked === false) return stop();
+    if (data?.wristLinked === true) {
+      const response = await fetch("linked", {method:"POST"});
+      if (!response.ok) return stop();
+      state.textContent = "Linked. Use Refresh on your watch to request the displayed feed.";
+    }
+    if (/^[a-f0-9]{16}$/.test(data?.resultId) && typeof data.homeText === "string") {
+      const response = await fetch("result/" + data.resultId, {method:"POST", body:data.homeText});
+      state.textContent = response.ok ? "Sent the displayed feed at " + new Date().toLocaleTimeString()
+        : "No recommendations sent. Check your linked feed tab and try again.";
+    }
+  } catch { stop(); }
+});
+</script>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WearTok · Feed bookmark</title>
+<style>
+  body{color:#eeeaf9;background:#11121d;font:17px/1.55 system-ui;margin:8vh auto;padding:0 24px;max-width:620px}
+  h1{line-height:1.12;font-size:clamp(32px,6vw,50px);letter-spacing:-.04em;margin:.4em 0}
+  h2{font-size:20px;margin-top:2em}strong{color:#cbb8ff}li{padding-bottom:10px}
+  button,a{display:inline-block;border:0;color:#161725;background:#cebfff;font:600 16px system-ui;text-decoration:none;padding:14px 18px;border-radius:28px;cursor:pointer}
+  input{padding:12px;color:#dfdef1;background:#232438;border:1px solid #42445a;border-radius:8px;width:100%;box-sizing:border-box}
+  #status{display:block;min-height:1.5em;font-size:14px;color:#cebfff}
+</style>
+<main>
+  <strong>WEARTOK</strong>
+  <h1>Bring your feed to your watch</h1>
+  <p>The bookmark reads up to 40 video titles and links from cards already loaded on TikTok For You. Review each batch, then share, copy or save it.</p>
+  <h2>On Android</h2>
+  <ol>
+    <li>Copy the bookmark address below. In Chrome, bookmark any webpage and edit that bookmark.</li>
+    <li>Rename it <strong>WearTok</strong> and replace the URL with the copied address. Keep the <code>javascript:</code> prefix. Save it.</li>
+    <li>Open the feed in Chrome. Scroll to load videos. Type <strong>WearTok</strong> in the address bar and tap your bookmark suggestion.</li>
+    <li>Review the selection. Tap <strong>Share</strong> and choose the WearTok app, or use <strong>Copy</strong> and paste the list into WearTok.</li>
+  </ol>
+  <button id="copy">Copy bookmark address</button>
+  <span id="status" role="status"></span>
+  <input readonly id="code" aria-label="Bookmark address" value="{{BOOKMARK}}">
+  <h2>On desktop</h2>
+  <p>Drag this link to your browser’s bookmarks bar. Open your feed in the browser and click the new bookmark to review your selections. Use Copy or Save for the desktop companion.</p>
+  <a href="{{BOOKMARK}}">WearTok</a>
+  <p>Each export is a snapshot. Some sites hide links or block bookmarks. You can always share individual public video links instead.</p>
+</main>
+<script>
+  const code = document.getElementById("code");
+  code.onclick = () => code.select();
+  document.getElementById("copy").onclick = async () => {
+    const label = document.getElementById("status");
+    try {
+      await navigator.clipboard.writeText(code.value);
+      label.textContent = "Copied. Paste into the bookmark URL field.";
+    } catch {
+      code.focus();
+      code.select();
+      label.textContent = "Copy the selected address manually.";
+    }
+  };
+</script>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Share a tab with your watch</title>
+<style>
+  :root {color-scheme:dark;font:17px/1.5 system-ui;background:#101415;color:#f3faf8}
+  body {max-width:38rem;margin:10vh auto;padding:0 1.4rem}
+  h1 {font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;line-height:1.1}
+  h2 {font-size:1.1rem} p {color:#bad0c9}
+  button {border:0;border-radius:2em;padding:.8em 1.6em;font:inherit;font-weight:600;background:#83edcd;color:#092b20;cursor:pointer}
+  button:disabled {opacity:.45;cursor:default}
+  label {display:block;margin-bottom:1.5rem}
+  #stop {background:#ffb9aa}
+  #state {min-height:1.5rem;color:#83edcd}
+  section {margin-top:2rem;padding-top:1.2rem;border-top:1px solid #34524b}
+</style>
+<main>
+  <h1>Share a tab with your watch</h1>
+  <p>Open a video in a separate browser tab. Choose just that tab in the picker and include tab audio if you’d like sound. Everything visible in that tab will be mirrored, including pop-ups and private messages.</p>
+  <p>For portrait video, narrow the browser window around the player before sharing.</p>
+  <button id="start">Choose a tab</button>
+  <button id="stop" hidden>Stop sharing</button>
+  <p id="state" role="status">No tab shared yet.</p>
+  <section>
+    <h2>Control the feed from your wrist</h2>
+    <p id="controls">Optional. With the companion extension loaded, click its icon on the TikTok tab you’re sharing. Click again to unlink. Keep this page open.</p>
+  </section>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const start = byId("start"), stop = byId("stop");
+const state = byId("state"), controls = byId("controls");
+let stream, recorder, events, stopped = false;
+function end(message) {
+  if (stopped) return;
+  stopped = true;
+  document.documentElement.dataset.sharing = "false";
+  window.postMessage({wristCommand:"unlink"}, location.origin);
+  events?.close();
+  if (recorder?.state === "recording") recorder.stop();
+  stream?.getTracks().forEach(track => track.stop());
+  start.hidden = stop.hidden = true;
+  state.textContent = message + " Start a new session from the PC companion to share again.";
+  controls.textContent = "Controls disconnected.";
+  navigator.sendBeacon("stop", "");
+}
+stop.onclick = () => end("Sharing ended.");
+window.addEventListener("pagehide", () => end("Page closed."));
+start.onclick = async () => {
+  start.disabled = true;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: {displaySurface:"browser", frameRate:24, width:1280, height:1280},
+      audio:true, selfBrowserSurface:"exclude", monitorTypeSurfaces:"exclude",
+      systemAudio:"exclude", surfaceSwitching:"exclude"
+    });
+    const video = stream.getVideoTracks()[0];
+    if (video.getSettings().displaySurface !== "browser") {
+      stream.getTracks().forEach(track => track.stop());
+      throw new Error("Please select a browser tab.");
+    }
+    video.onended = () => end("Sharing ended.");
+    recorder = new MediaRecorder(stream, {
+      mimeType:stream.getAudioTracks().length ? "video/webm;codecs=vp8,opus" : "video/webm;codecs=vp8",
+      videoBitsPerSecond:1800000
+    });
+    let writes = Promise.resolve(), pending = 0;
+    recorder.ondataavailable = ({data}) => {
+      if (!data.size || stopped) return;
+      if (++pending > 32) return end("The encoder fell behind.");
+      writes = writes.then(async () => {
+        if (stopped) return;
+        const result = await fetch("feed", {method:"POST",body:data});
+        if (!result.ok) throw new Error();
+        pending--;
+      }).catch(() => end("Connection to the PC companion lost."));
+    };
+    recorder.onerror = () => end("Your browser stopped the capture.");
+    recorder.start(250);
+    start.hidden = true;
+    stop.hidden = false;
+    document.documentElement.dataset.sharing = "true";
+    state.textContent = "Sharing this session. Your watch will open the stream automatically.";
+    events = new EventSource("events");
+    events.onmessage = ({data}) => window.postMessage({wristCommand:data}, location.origin);
+    events.onerror = () => end("PC companion closed.");
+  } catch (error) {
+    stream?.getTracks().forEach(track => track.stop());
+    state.textContent = error.message || "Choose one tab in Chrome or Edge.";
+    start.disabled = false;
+  }
+};
+window.addEventListener("message", ({source,origin,data}) => {
+  if (source !== window || origin !== location.origin || stopped || typeof data?.wristLinked !== "boolean") return;
+  controls.textContent = data.wristLinked
+    ? "Linked. Use the watch controls or click the extension again to unlink."
+    : "Controls unlinked. Click the extension on the shared video tab to link it.";
+  fetch(data.wristLinked ? "linked" : "unlinked", {method:"POST"}).catch(() => end("PC companion closed."));
+});
+</script>
+</html>

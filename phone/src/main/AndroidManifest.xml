@@ -1,0 +1,76 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Network-connected watch link. No network settings are changed. -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <application android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false"
+        android:label="WearTok" android:icon="@mipmap/ic_launcher" >
+        <activity android:name=".BrowserActivity" android:exported="false" />
+        <service android:name=".WatchLinkService" android:exported="false" android:foregroundServiceType="connectedDevice" />
+        <receiver android:name=".StopFeedLink" android:exported="false" />
+        <service android:name=".SocialService" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/weartok/social/v1/" />
+            </intent-filter>
+        </service>
+        <service android:name=".StatusService" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/weartok/status/v1/" />
+            </intent-filter>
+        </service>
+        <service android:name=".RecentChatsService" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/weartok/recents/v1/" />
+            </intent-filter>
+        </service>
+        <service android:name=".BrowserPresence" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/weartok/browsing/v1/" />
+            </intent-filter>
+        </service>
+        <service android:name=".FeedService" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/weartok/feed/v1/" />
+            </intent-filter>
+        </service>
+        <activity android:name="me.uk.phi.weartok.phone.MainActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name="me.uk.phi.weartok.phone.TikTokRemoteService"
+            android:label="@string/tiktok_remote"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/tiktok_remote" />
+        </service>
+        <service android:name="me.uk.phi.weartok.phone.RemoteMessages" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/weartok/remote/v1/" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/weartok/open/v1/" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="tiktok_remote">WearTok TikTok remote</string>
+    <string name="tiktok_remote_description">After you start a session in WearTok, your paired watch can swipe through TikTok or TikTok Lite on this phone and change media volume. WearTok checks which app is in front and its window bounds. It does not read text, capture the screen or save window information. Lock your phone to end the session.</string>
+    <string name="tiktok_remote_consent">Android Accessibility lets WearTok inspect windows and perform gestures. To check that TikTok or TikTok Lite is in front, it checks the active app and window bounds. It never reads screen text, records your screen, or saves or shares window details. Your watch receives a short result for each command.\n\nEnable the service in Settings, then return here and tap Start. Keep the video feed open. Your watch can swipe and change media volume for 15 minutes. Lock the phone or tap Stop to end sooner.</string>
+</resources>
