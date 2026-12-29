@@ -8,16 +8,16 @@ subprojects {
     apply plugin: 'org.jetbrains.kotlin.android'
     def isWatch = project.name != 'phone'
     android {
-        namespace isWatch ? 'me.uk.phi.weartok' : 'me.uk.phi.weartok.phone'
+        namespace isWatch ? 'uk.me.phi.weartok' : 'uk.me.phi.weartok.phone'
         sourceSets.main.res.srcDir(rootProject.file("branding/res"))
         compileSdk 36
         buildToolsVersion '36.1.0'
         defaultConfig {
-            applicationId 'me.uk.phi.weartok'
+            applicationId 'uk.me.phi.weartok'
             minSdk isWatch ? 33 : 28
             targetSdk 36
-            versionCode 21
-            versionName '0.2.0'
+            versionCode 22
+            versionName '0.2.1'
         }
         compileOptions {
             sourceCompatibility JavaVersion.VERSION_17

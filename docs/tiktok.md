@@ -14,7 +14,7 @@ The watch provider handles public videos. The [phone browser](browser.md) can se
 
 ## Implementation and privacy
 
-[TikTokProvider](../watch/src/main/java/me/uk/phi/weartok/tiktok/TikTokProvider.kt) reads public page data over HTTPS. This is an unofficial integration. The server-rendered fields can change, TikTok can decline requests, and a video may expire between loading and playback. If a link expires, reopen its source. If TikTok rate-limits requests, wait before retrying.
+[TikTokProvider](../watch/src/main/java/uk/me/phi/weartok/tiktok/TikTokProvider.kt) reads public page data over HTTPS. This is an unofficial integration. The server-rendered fields can change, TikTok can decline requests, and a video may expire between loading and playback. If a link expires, reopen its source. If TikTok rate-limits requests, wait before retrying.
 
 Requests go directly to TikTok and its media hosts. Each page gets a fresh, in-memory cookie jar. A clip on a TikTok subdomain may need the anonymous session cookies from its own page for playback. The provider never asks for account cookies or passwords. Keep stream URLs and headers out of logs, shared queues and persistent storage. Save only the public source link if you want to reopen a clip.
 

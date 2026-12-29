@@ -48,7 +48,7 @@ class TransferTests(unittest.TestCase):
             self.assertRaises(ValueError, send.parse_home, mode, text + "x" * 120)
             send.send(mode, text.splitlines())
             self.assertEqual(cls.return_value.run.call_args.args[-1],
-                             f"/sdcard/Android/data/me.uk.phi.weartok/files/inbox/{mode}/home.json")
+                             f"/sdcard/Android/data/uk.me.phi.weartok/files/inbox/{mode}/home.json")
             cls.return_value.launch.assert_called_with("--ez", "home", "true")
 
     @patch("watch.adb")
@@ -57,7 +57,7 @@ class TransferTests(unittest.TestCase):
             adb.side_effect = ["watch\tdevice", "feature:android.hardware.type.watch",
                                "package:/installed", "Status: ok"]
             watch.Watch(mode).launch("--ez", "home", "true")
-            self.assertEqual(adb.call_args.args[-7:], ("me.uk.phi.weartok/me.uk.phi.weartok.ui.MainActivity",
+            self.assertEqual(adb.call_args.args[-7:], ("uk.me.phi.weartok/uk.me.phi.weartok.ui.MainActivity",
                                                         "--es", "mode", mode, "--ez", "home", "true"))
 
     @patch("watch.adb")

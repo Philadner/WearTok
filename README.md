@@ -22,7 +22,7 @@ WearTok is an unofficial project. It uses a native watch player and an optional 
 
 Use JDK 17, Android SDK Platform 36, Build Tools 36.1.0 and Platform Tools. Set `ANDROID_HOME` to your SDK directory or use Android Studio. The watch needs API 33 or newer and the phone needs API 28 or newer. For the linked features, pair them through Wear OS and use Google Play services on both.
 
-Build both packages from the same checkout with the same signing key. They share the application ID `me.uk.phi.weartok`. On Windows, run these commands from the repository root. On macOS or Linux, replace `.\gradlew.bat` with `./gradlew`.
+Build both packages from the same checkout with the same signing key. They share the application ID `uk.me.phi.weartok`. On Windows, run these commands from the repository root. On macOS or Linux, replace `.\gradlew.bat` with `./gradlew`.
 
 ```powershell
 .\gradlew.bat :watch:assembleDebug :phone:assembleDebug

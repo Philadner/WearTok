@@ -61,7 +61,7 @@ class RefreshTest(unittest.TestCase):
         self.assertEqual(self.post("refresh")[0], 410)
 
     def test_tunnel_manifest_and_cleanup(self):
-        watch = Mock(package="me.uk.phi.weartok")
+        watch = Mock(package="uk.me.phi.weartok")
         sent = {}
         def fake_adb(*args, **kwargs):
             if args[0] == "push":
@@ -76,5 +76,5 @@ class RefreshTest(unittest.TestCase):
         self.assertEqual(json.loads(sent["manifest"]), {"token": self.session.token, "expires": self.session.expires})
         watch.run.assert_any_call("reverse", "--no-rebind", "tcp:18765", "tcp:18762")
         watch.run.assert_any_call("reverse", "--remove", "tcp:18765", timeout=5)
-        watch.run.assert_any_call("shell", "rm", "-f", "/sdcard/Android/data/me.uk.phi.weartok/files/inbox/tiktok/refresh.json", timeout=5)
+        watch.run.assert_any_call("shell", "rm", "-f", "/sdcard/Android/data/uk.me.phi.weartok/files/inbox/tiktok/refresh.json", timeout=5)
         self.assertTrue(self.session.done.is_set())

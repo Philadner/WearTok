@@ -6,7 +6,7 @@ The watch decides which physical gesture corresponds to its primary action. Anot
 
 ## Integration
 
-The watch manifest declares the optional `wear-sdk` shared library. [Pinch.kt](../watch/src/main/java/me/uk/phi/weartok/ui/Pinch.kt) loads the public [Wear SDK GestureInputManager](https://developer.android.com/reference/com/google/wear/input/GestureInputManager) at runtime. It subscribes to `ACTION_PRIMARY` on the activity's foreground view. This keeps the project compatible with compile SDK 36 and devices where the Wear SDK is missing.
+The watch manifest declares the optional `wear-sdk` shared library. [Pinch.kt](../watch/src/main/java/uk/me/phi/weartok/ui/Pinch.kt) loads the public [Wear SDK GestureInputManager](https://developer.android.com/reference/com/google/wear/input/GestureInputManager) at runtime. It subscribes to `ACTION_PRIMARY` on the activity's foreground view. This keeps the project compatible with compile SDK 36 and devices where the Wear SDK is missing.
 
 Call `start()` when the player is visible and resumed. Call `stop()` when the activity pauses or the player closes. Both methods tolerate repeated calls. An event already queued for a previous session is ignored. The system detects the pinch and the app receives the resulting action without processing raw motion data.
 

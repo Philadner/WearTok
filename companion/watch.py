@@ -2,7 +2,7 @@
 import subprocess
 
 
-APPS = {"tiktok": "me.uk.phi.weartok"}
+APPS = {"tiktok": "uk.me.phi.weartok"}
 
 
 def adb(*args, timeout=30):
@@ -41,6 +41,6 @@ class Watch:
 
     def launch(self, *extras):
         result = self.run("shell", "am", "start", "-W", "-f", "0x24000000", "-n",
-                          self.package + "/me.uk.phi.weartok.ui.MainActivity", "--es", "mode", self.mode, *extras)
+                          self.package + "/uk.me.phi.weartok.ui.MainActivity", "--es", "mode", self.mode, *extras)
         if "Error:" in result or "Status: timeout" in result:
             raise RuntimeError("Couldn't open the watch app. Open it manually.")
